@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Waitlist Watch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9EDF1;--surface:#fff;--ink:#13202C;--mute:#566878;--line:#C4CED7;--blue:#1B4F8F;--onblue:#fff;--green:#1E8A4A;--amber:#B87A00;--red:#C5352B;--off:#D5DCE3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1822;--surface:#17232F;--ink:#E6EDF3;--mute:#93A4B3;--line:#2A3947;--blue:#6FA3E6;--onblue:#0F1822;--green:#4CC27E;--amber:#E8B33A;--red:#EF6A5F;--off:#26343F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1822;--surface:#17232F;--ink:#E6EDF3;--mute:#93A4B3;--line:#2A3947;--blue:#6FA3E6;--onblue:#0F1822;--green:#4CC27E;--amber:#E8B33A;--red:#EF6A5F;--off:#26343F;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;letter-spacing:.2px}
+h1{font-size:30px;line-height:1.1}
+h2{font-size:22px}
+p{margin:0}
+.sub{color:var(--mute);margin:4px 0 14px}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:16px}
+nav button{flex:1;border:0;background:none;color:var(--mute);font:600 15px Barlow,sans-serif;padding:10px 6px;border-radius:7px;cursor:pointer;min-height:44px}
+nav button[aria-current="page"]{background:var(--blue);color:var(--onblue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.slip{background:var(--surface);border:1px solid var(--line);border-radius:6px;position:relative}
+.slip .in{padding:16px}
+.perf{border-top:2px dashed var(--line);margin:0 -1px;position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.perf::before{left:-11px;clip-path:inset(0 0 0 50%)}
+.perf::after{right:-11px;clip-path:inset(0 50% 0 0)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+select,input[type=text],input[type=number],input[type=date]{width:100%;min-height:44px;padding:8px 10px;font:500 16px Barlow,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:500}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+.res{display:flex;gap:16px;align-items:center}
+.lamps{display:flex;flex-direction:column;gap:8px;background:#0c141c;padding:10px;border-radius:30px}
+.lamp{width:26px;height:26px;border-radius:50%;background:var(--off);opacity:.5}
+.lamp.on{opacity:1}
+.lamp.r.on{background:var(--red);box-shadow:0 0 14px var(--red)}
+.lamp.a.on{background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.lamp.g.on{background:var(--green);box-shadow:0 0 14px var(--green)}
+.pct{font:700 64px/1 "Barlow Condensed",sans-serif}
+.verdict{font:700 22px "Barlow Condensed",sans-serif}
+.range{color:var(--mute);font-size:14px}
+.tips{margin:12px 0 0;padding-left:20px}
+.tips li{margin:4px 0}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+button.pri{background:var(--blue);color:var(--onblue);border:0;border-radius:7px;font:600 16px Barlow,sans-serif;padding:12px 16px;min-height:44px;cursor:pointer;width:100%}
+button.sec{background:none;border:1px solid var(--line);color:var(--ink);border-radius:7px;font:600 14px Barlow,sans-serif;padding:8px 12px;min-height:44px;cursor:pointer}
+.trip{margin-bottom:14px}
+.trip .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.trip .pnr{font:600 14px ui-monospace,Menlo,monospace;color:var(--mute)}
+.trip .mini{display:flex;align-items:center;gap:10px;margin:10px 0}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.acts>div{width:110px}
+.err{color:var(--red);font-weight:600;font-size:14px;margin-top:8px;min-height:20px}
+.empty{padding:24px 16px;text-align:center;color:var(--mute)}
+a{color:var(--blue);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.card h3{margin-bottom:6px}
+.card ul{margin:6px 0 0;padding-left:20px}
+.hide{display:none}
+.sug{position:absolute;left:0;right:0;margin:2px 0 0;padding:0;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;z-index:5;max-height:300px;overflow:auto;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.sug li{padding:10px 12px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.sug li:last-child{border:0}
+.sug li span{display:block;font-size:13px;color:var(--mute)}
+.sug li[aria-selected="true"]{background:var(--bg)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.msg{font-size:14px;color:var(--mute);margin-top:8px;min-height:20px}
+.okc{color:var(--green);font-weight:600}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Waitlist Watch</h1>
+  <p class="sub">Check how likely your waitlisted train ticket is to confirm, and track it until the chart is made.</p>
+  <nav aria-label="Sections">
+    <button data-v="estimate">Estimate</button>
+    <button data-v="trips">My trips</button>
+    <button data-v="book">Book</button>
+    <button data-v="account">Account</button>
+  </nav>
+
+  <section id="v-estimate">
+    <div class="slip">
+      <div class="in grid">
+        <div class="full"><label for="e-train">Train number or name (optional)</label><input id="e-train" type="text" placeholder="e.g. 12301 Howrah Rajdhani" autocomplete="off"><p class="range" id="e-det"></p></div>
+        <div><label for="e-cls">Class</label><select id="e-cls"></select></div>
+        <div><label for="e-q">Quota / status</label><select id="e-q"></select></div>
+        <div><label for="e-type">Train type</label><select id="e-type"></select></div>
+        <div><label for="e-dem">Demand on this train</label><select id="e-dem"></select></div>
+        <div><label for="e-pos">Waitlist position</label><input id="e-pos" type="number" min="1" max="500" value="25" inputmode="numeric"></div>
+        <div><label for="e-days">Days to departure</label><input id="e-days" type="number" min="0" max="120" value="14" inputmode="numeric"></div>
+        <label class="chk full"><input id="e-peak" type="checkbox"> Festival or peak-season travel</label>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="in" id="e-out" aria-live="polite"></div>
+    </div>
+    <p class="note">This is a rule-of-thumb estimate, not trained on railway data, and never a guarantee. Always check your PNR on the official site before you travel.</p>
+  </section>
+
+  <section id="v-auth" class="hide">
+    <div class="slip"><div class="in">
+      <h2>Sign in</h2>
+      <p class="sub">Sign in with your mobile number to save trips and sync them across devices. We never ask for IRCTC passwords.</p>
+      <div id="a-step1"><label for="a-phone">Mobile number</label><input id="a-phone" type="text" inputmode="tel" placeholder="9876543210" autocomplete="tel"><div style="height:12px"></div><button class="pri" id="a-send" type="button">Send code</button></div>
+      <div id="a-step2" class="hide"><label for="a-otp">6-digit code</label><input id="a-otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div style="height:12px"></div><button class="pri" id="a-go" type="button">Verify and sign in</button></div>
+      <p class="msg" id="a-msg" role="alert"></p>
+    </div></div>
+  </section>
+
+  <section id="v-trips" class="hide">
+    <div class="slip" style="margin-bottom:16px"><div class="in grid">
+      <h2 class="full">Add a trip</h2>
+      <div class="full"><label for="t-train">Train number or name</label><input id="t-train" type="text" placeholder="e.g. 12301 Howrah Rajdhani" autocomplete="off"></div>
+      <div><label for="t-date">Journey date</label><input id="t-date" type="date"></div>
+      <div><label for="t-pos">Waitlist position</label><input id="t-pos" type="number" min="0" max="500" inputmode="numeric"></div>
+      <div><label for="t-cls">Class</label><select id="t-cls"></select></div>
+      <div><label for="t-q">Quota / status</label><select id="t-q"></select></div>
+      <div><label for="t-type">Train type</label><select id="t-type"></select></div>
+      <div><label for="t-dem">Demand on this train</label><select id="t-dem"></select></div>
+      <div class="full"><label for="t-pnr">PNR (optional, 10 digits)</label><input id="t-pnr" type="text" inputmode="numeric" maxlength="10" autocomplete="off"><p class="range">Stored only as a one-way hash.</p></div>
+      <div class="full"><button class="pri" id="t-add" type="button">Save trip</button><p class="err" id="t-err" role="alert"></p></div>
+    </div></div>
+    <div id="t-list" aria-live="polite"></div>
+    <p class="note">Waitlist positions don’t refresh by themselves. Check your PNR on the official site, then update the position here.</p>
+  </section>
+
+  <section id="v-book" class="hide">
+    <div class="card"><h3>Book on official channels</h3>
+      <p>This app doesn’t log in to IRCTC or book tickets. Use the official site or app, or an IRCTC-authorised partner.</p>
+      <ul><li><a href="https://www.irctc.co.in" target="_blank" rel="noopener">IRCTC website</a></li>
+      <li><a href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" target="_blank" rel="noopener">Official PNR status</a></li></ul></div>
+    <div class="card"><h3>Ways to improve your chances</h3><ul>
+      <li>Opt in to IRCTC’s Vikalp option when you book, so a waitlisted ticket can move to another train with free seats.</li>
+      <li>Try nearby boarding or destination stations; availability often differs.</li>
+      <li>Split a long journey into two bookings if the full run is waitlisted.</li>
+      <li>Compare other trains, classes and quotas for the same date.</li>
+      <li>Book early. Waitlists that start short have more time to clear.</li></ul></div>
+    <div class="card"><h3>Tatkal timing</h3><p>Tatkal opens one day before the journey: 10:00 for AC classes and 11:00 for non-AC. Waitlisted Tatkal tickets rarely clear, so don’t count on them.</p></div>
+    <p class="note">Not affiliated with IRCTC or Indian Railways. Booking through automated tools or bots is illegal in India.</p>
+  </section>
+
+  <section id="v-account" class="hide">
+    <div class="card"><h3>Help improve predictions</h3>
+      <label class="chk"><input id="c-on" type="checkbox"> Let Waitlist Watch use my trip details and results to improve predictions</label>
+      <p class="range" style="margin-top:8px">We use train, class, quota, waitlist positions and the final result. Never names, your phone number or your PNR. You can turn this off any time.</p>
+      <p class="msg" id="c-msg" role="status"></p></div>
+    <div class="card"><h3>Your account</h3>
+      <div class="seg"><button class="sec" id="x-out" type="button">Sign out</button><button class="sec" id="x-del" type="button">Delete my account</button></div>
+      <div id="x-ask" class="hide"><p style="margin-top:12px"><strong>This permanently deletes your account, trips and results.</strong></p>
+      <div class="seg"><button class="sec" id="x-yes" type="button" style="color:var(--red)">Yes, delete everything</button><button class="sec" id="x-no" type="button">Cancel</button></div></div>
+      <p class="msg" id="x-msg" role="alert"></p></div>
+  </section>
+</div>
+
+<script>
+var CL={SL:"Sleeper (SL)","3A":"AC 3 Tier (3A)","3E":"AC 3 Economy (3E)","2A":"AC 2 Tier (2A)","1A":"AC First (1A)",CC:"Chair Car (CC)"};
+var QU={GNWL:"General waitlist (GNWL)",PQWL:"Pooled quota (PQWL)",RLWL:"Remote location (RLWL)",TQWL:"Tatkal waitlist (TQWL)",RAC:"RAC"};
+var TY={rajdhani:"Rajdhani / Duronto",shatabdi:"Shatabdi / Vande Bharat",superfast:"Superfast",mail:"Mail / Express",other:"Other"};
+var DE={high:"Usually full",normal:"Normal demand",low:"Usually has seats"};
+var OUT={confirmed:"Confirmed",rac:"RAC",waitlisted:"Still waitlisted",cancelled:"Cancelled"};
+var TOK=null;try{TOK=localStorage.getItem("ww.token")}catch(e){}
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fill(id,o,def,first){var s=$(id);if(first){var f=document.createElement("option");f.value="";f.textContent=first;s.appendChild(f)}for(var k in o){var p=document.createElement("option");p.value=k;p.textContent=o[k];s.appendChild(p)}s.value=def}
+function setTok(t){TOK=t;try{t?localStorage.setItem("ww.token",t):localStorage.removeItem("ww.token")}catch(e){}}
+
+async function api(path,o){
+  o=o||{};var h={"Content-Type":"application/json"};if(TOK)h.Authorization="Bearer "+TOK;
+  var r=await fetch(path,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined});
+  if(r.status===401&&TOK){setTok(null);route();throw new Error("Please sign in again.")}
+  if(!r.ok){var m="Something went wrong. Please try again.";try{var j=await r.json();m=typeof j.detail==="string"?j.detail:"Please check the details you entered."}catch(e){}throw new Error(m)}
+  return r.status===204?null:r.json();
+}
+
+/* estimate */
+function band(p){return p>=.7?{k:"g",t:"Likely to confirm",c:"var(--green)"}:p>=.35?{k:"a",t:"Uncertain",c:"var(--amber)"}:{k:"r",t:"Unlikely to confirm",c:"var(--red)"}}
+function pc(x){return Math.round(x*100)}
+function lamps(k){return '<div class="lamps" aria-hidden="true"><div class="lamp g'+(k==="g"?" on":"")+'"></div><div class="lamp a'+(k==="a"?" on":"")+'"></div><div class="lamp r'+(k==="r"?" on":"")+'"></div></div>'}
+function advice(b,o){var a=[];
+  if(b.k==="g")a.push("Keep checking your PNR until the chart is prepared, usually a few hours before departure.");
+  if(b.k==="a")a.push("Have a backup: compare other trains or nearby stations, and use Vikalp if you haven’t booked yet.");
+  if(b.k==="r")a.push("Plan another way to travel. Look at other trains, classes, a split journey or a bus.");
+  if(o.quota==="TQWL")a.push("Tatkal waitlists rarely clear, so treat this ticket as unconfirmed.");
+  if(o.demand==="high")a.push("Trains that are usually full see few cancellations, so waitlists clear more slowly.");
+  if(o.peak)a.push("Peak travel means fewer cancellations, so expect the waitlist to move slowly.");
+  if(o.days_to_departure<=2&&o.quota!=="RAC")a.push("Little time is left for cancellations to free up berths.");
+  return a}
+var estTimer;
+function queueEst(useText){clearTimeout(estTimer);estTimer=setTimeout(function(){runEst(useText)},200)}
+async function runEst(useText){
+  var pos=parseInt($("e-pos").value,10),days=parseInt($("e-days").value,10);
+  if(!(pos>=1)){$("e-out").innerHTML='<p class="empty">Enter your waitlist position to see an estimate.</p>';return}
+  if(isNaN(days)||days<0)days=0;
+  var body={cls:$("e-cls").value,quota:$("e-q").value,wl_position:Math.min(pos,500),days_to_departure:Math.min(days,120),demand:$("e-dem").value,peak:$("e-peak").checked};
+  var txt=$("e-train").value.trim();
+  if(useText&&txt)body.train=txt;else body.train_type=$("e-type").value;
+  try{
+    var r=await api("/estimate",{method:"POST",body:body});
+    if(useText&&txt){$("e-type").value=r.train_type;$("e-det").textContent="Detected: "+TY[r.train_type]+". Change the train type if this is wrong."}
+    var b=band(r.p);
+    $("e-out").innerHTML='<div class="res">'+lamps(b.k)+'<div><div class="pct" style="color:'+b.c+'">'+pc(r.p)+'%</div><div class="verdict">'+b.t+'</div><div class="range">Plausible range '+pc(r.lo)+'–'+pc(r.hi)+'%</div></div></div><ul class="tips">'+advice(b,body).map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+"</ul>";
+  }catch(e){$("e-out").innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+
+/* train suggestions from the API */
+function attachSuggest(inp,onPick,onType){
+  var box=inp.parentNode;box.style.position="relative";
+  var ul=document.createElement("ul");ul.className="sug hide";ul.setAttribute("role","listbox");ul.id=inp.id+"-sug";box.appendChild(ul);
+  inp.setAttribute("role","combobox");inp.setAttribute("aria-autocomplete","list");inp.setAttribute("aria-controls",ul.id);inp.setAttribute("aria-expanded","false");
+  var items=[],idx=-1,timer,seq=0;
+  function close(){ul.classList.add("hide");inp.setAttribute("aria-expanded","false");idx=-1}
+  function mark(){[].forEach.call(ul.children,function(li,i){li.setAttribute("aria-selected",i===idx?"true":"false")})}
+  function pick(i){var t=items[i];if(!t)return;inp.value=t.number+" "+t.name;close();onPick(t)}
+  inp.addEventListener("input",function(){
+    if(onType)onType();clearTimeout(timer);var q=inp.value.trim().slice(0,60);
+    if(q.length<2){close();return}
+    var my=++seq;
+    timer=setTimeout(async function(){
+      try{var r=await api("/trains/search?q="+encodeURIComponent(q));if(my!==seq)return;items=r;idx=-1;
+        if(!items.length){close();return}
+        ul.innerHTML=items.map(function(t,i){return '<li role="option" aria-selected="false" data-i="'+i+'"><b>'+esc(t.number)+'</b> '+esc(t.name)+'<span>'+esc(t.from)+' to '+esc(t.to)+'</span></li>'}).join("");
+        ul.style.top=(inp.offsetTop+inp.offsetHeight)+"px";ul.classList.remove("hide");inp.setAttribute("aria-expanded","true");
+      }catch(e){close()}
+    },180);
+  });
+  ul.addEventListener("mousedown",function(e){e.preventDefault();var li=e.target.closest("li");if(li)pick(+li.dataset.i)});
+  inp.addEventListener("keydown",function(e){if(ul.classList.contains("hide"))return;
+    if(e.key==="ArrowDown"){e.preventDefault();idx=Math.min(items.length-1,idx+1);mark()}
+    else if(e.key==="ArrowUp"){e.preventDefault();idx=Math.max(0,idx-1);mark()}
+    else if(e.key==="Enter"&&idx>-1){e.preventDefault();pick(idx)}
+    else if(e.key==="Escape")close()});
+  inp.addEventListener("blur",close);
+}
+
+/* sign in */
+var phone="";
+function amsg(t){$("a-msg").textContent=t}
+$("a-send").addEventListener("click",async function(){
+  amsg("");var p=$("a-phone").value.replace(/[\s-]/g,"");
+  try{var r=await api("/auth/request-otp",{method:"POST",body:{phone:p}});phone=p;
+    $("a-step1").classList.add("hide");$("a-step2").classList.remove("hide");
+    if(r.dev_otp){$("a-otp").value=r.dev_otp;amsg("Dev mode: the code was filled in for you.")}else amsg("We sent a code to your phone.");
+  }catch(e){amsg(e.message)}});
+$("a-go").addEventListener("click",async function(){
+  amsg("");
+  try{var r=await api("/auth/verify",{method:"POST",body:{phone:phone,otp:$("a-otp").value.trim()}});
+    setTok(r.token);$("a-step2").classList.add("hide");$("a-step1").classList.remove("hide");$("a-otp").value="";route();
+  }catch(e){amsg(e.message)}});
+
+/* trips */
+var tPick=null;
+function today0(){var t=new Date();t.setHours(0,0,0,0);return t}
+function tripCard(t){
+  var dl=Math.round((new Date(t.journey_date+"T00:00:00")-today0())/864e5),gone=dl<0,e=t.estimate,b=band(e.p);
+  var when=gone?"departed":dl===0?"today":dl===1?"tomorrow":"in "+dl+" days";
+  var status=t.wl_position<1?"Confirmed or cleared":pc(e.p)+"% · "+b.t;
+  var body;
+  if(t.outcome)body='<p class="okc">Result: '+esc(OUT[t.outcome])+'</p>';
+  else if(gone)body='<p><strong>Did your ticket confirm?</strong></p><div class="seg">'+Object.keys(OUT).map(function(k){return '<button class="sec" type="button" data-out="'+t.id+'|'+k+'">'+OUT[k]+'</button>'}).join("")+'</div>';
+  else body='<div class="acts"><div><label for="u-'+t.id+'">New position</label><input id="u-'+t.id+'" type="number" min="0" max="500" inputmode="numeric" value="'+t.wl_position+'"></div><button class="sec" type="button" data-up="'+t.id+'">Update</button></div>';
+  return '<div class="slip trip"><div class="in"><div class="top"><h3>'+esc((t.train_number?t.train_number+" ":"")+t.train_name)+'</h3></div>'+
+    '<p class="range">'+esc(t.journey_date)+' ('+when+') · '+esc(CL[t.cls])+' · '+esc(t.quota)+' WL '+t.wl_position+'</p>'+
+    (t.outcome?'':'<div class="mini"><span class="dot" style="background:'+(t.wl_position<1?"var(--green)":b.c)+'"></span><strong>'+status+'</strong></div>')+
+    body+'<div class="seg"><a class="sec" style="display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:0 12px;min-height:44px;font-size:14px" href="https://www.indianrail.gov.in/enquiry/PNR/PnrEnquiry.html" target="_blank" rel="noopener">Check PNR</a><button class="sec" type="button" data-rm="'+t.id+'">Remove</button></div></div></div>';
+}
+async function loadTrips(){
+  var box=$("t-list");
+  try{var ts=await api("/trips");box.innerHTML=ts.length?ts.map(tripCard).join(""):'<div class="slip empty">No trips yet. Add your waitlisted ticket above to track it.</div>'}
+  catch(e){box.innerHTML='<p class="err">'+esc(e.message)+'</p>'}
+}
+$("t-add").addEventListener("click",async function(){
+  var er=$("t-err");er.textContent="";
+  var txt=$("t-train").value.trim(),m=txt.match(/^(\d{5})\s*(.*)$/),pos=parseInt($("t-pos").value,10),pnr=$("t-pnr").value.trim();
+  if(!txt){er.textContent="Enter the train number or name.";return}
+  if(!$("t-date").value){er.textContent="Choose the journey date.";return}
+  if(isNaN(pos)||pos<0){er.textContent="Enter your current waitlist position.";return}
+  if(pnr&&!/^\d{10}$/.test(pnr)){er.textContent="PNR must be exactly 10 digits.";return}
+  var body={train_number:tPick?tPick.number:(m?m[1]:undefined),train_name:tPick?tPick.name:(m&&m[2]?m[2]:txt),journey_date:$("t-date").value,cls:$("t-cls").value,quota:$("t-q").value,wl_position:pos,demand:$("t-dem").value,train_type:$("t-type").value||undefined,pnr:pnr||undefined};
+  try{await api("/trips",{method:"POST",body:body});["t-train","t-pos","t-pnr"].forEach(function(i){$(i).value=""});tPick=null;$("t-type").value="";loadTrips()}
+  catch(e){er.textContent=e.message}
+});
+$("t-list").addEventListener("click",async function(e){
+  var u=e.target.closest("[data-up]"),r=e.target.closest("[data-rm]"),o=e.target.closest("[data-out]");
+  try{
+    if(u){var v=parseInt($("u-"+u.dataset.up).value,10);if(!isNaN(v)&&v>=0){await api("/trips/"+u.dataset.up+"/observations",{method:"POST",body:{wl_position:v}});loadTrips()}}
+    if(r){await api("/trips/"+r.dataset.rm,{method:"DELETE"});loadTrips()}
+    if(o){var p=o.dataset.out.split("|");await api("/trips/"+p[0]+"/outcome",{method:"POST",body:{final_status:p[1]}});loadTrips()}
+  }catch(er){$("t-list").insertAdjacentHTML("afterbegin",'<p class="err">'+esc(er.message)+'</p>')}
+});
+
+/* account */
+async function loadConsent(){try{var c=await api("/me/consent");$("c-on").checked=c.granted}catch(e){}}
+$("c-on").addEventListener("change",async function(){
+  try{await api("/me/consent",{method:"POST",body:{purpose:"model_training",granted:$("c-on").checked}});$("c-msg").textContent="Saved."}
+  catch(e){$("c-msg").textContent=e.message}});
+$("x-out").addEventListener("click",function(){setTok(null);route()});
+$("x-del").addEventListener("click",function(){$("x-ask").classList.remove("hide")});
+$("x-no").addEventListener("click",function(){$("x-ask").classList.add("hide")});
+$("x-yes").addEventListener("click",async function(){
+  try{await api("/me",{method:"DELETE"});setTok(null);$("x-ask").classList.add("hide");route()}
+  catch(e){$("x-msg").textContent=e.message}});
+
+/* routing */
+var VIEWS=["estimate","trips","book","account"];
+function route(){
+  var h=(location.hash||"").replace("#",""),v=VIEWS.indexOf(h)>-1?h:"estimate",gate=(v==="trips"||v==="account")&&!TOK;
+  ["estimate","trips","book","account","auth"].forEach(function(n){$("v-"+n).classList.toggle("hide",n!==(gate?"auth":v))});
+  document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(v==="trips"&&TOK)loadTrips();
+  if(v==="account"&&TOK)loadConsent();
+}
+document.querySelector("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.v});
+window.addEventListener("hashchange",route);
+
+fill("e-cls",CL,"3A");fill("e-q",QU,"GNWL");fill("e-type",TY,"superfast");fill("e-dem",DE,"normal");
+fill("t-cls",CL,"3A");fill("t-q",QU,"GNWL");fill("t-type",TY,"","Detect from train");fill("t-dem",DE,"normal");
+["e-cls","e-q","e-dem","e-pos","e-days","e-peak"].forEach(function(id){$(id).addEventListener("input",function(){queueEst(false)})});
+$("e-type").addEventListener("input",function(){queueEst(false)});
+$("e-train").addEventListener("input",function(){queueEst(true)});
+attachSuggest($("e-train"),function(t){$("e-type").value=t.type;$("e-det").textContent=t.from+" to "+t.to+" · "+TY[t.type]+". Change the train type if this is wrong.";queueEst(false)});
+attachSuggest($("t-train"),function(t){tPick=t;$("t-type").value=t.type},function(){tPick=null});
+runEst(false);route();
+</script>
+</body>
+</html>
