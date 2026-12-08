@@ -1,0 +1,26 @@
+# Render Blueprint: New > Blueprint, pick this repo.
+databases:
+  - name: waitlist-db
+    databaseName: waitlist
+    user: waitlist
+    plan: free            # free databases expire after 30 days; move to a paid plan for real use
+
+services:
+  - type: web
+    name: waitlist-watch
+    runtime: docker
+    plan: free            # free services sleep after idle time; use a paid plan for always-on
+    healthCheckPath: /health
+    envVars:
+      - key: ENV
+        value: prod
+      - key: DATABASE_URL
+        fromDatabase:
+          name: waitlist-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PNR_SALT
+        generateValue: true   # keep it stable: changing it breaks PNR de-duplication
+      - key: DEV_OTP
+        value: "true"         # PRIVATE TESTING ONLY. Remove once SMS sign-in is wired (see DEPLOY.md)
